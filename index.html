@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台南・府城慢行</title>
+<meta name="theme-color" content="#0B2545">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --ink:#0B2545;
+  --blue:#13457B;
+  --line:#8FB3D9;
+  --grid:rgba(19,69,123,.09);
+  --paper:#F6F8FB;
+  --card:#FFFFFF;
+  --brick:#B4472F;
+  --moss:#4A6B4F;
+  --muted:#5C708A;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"Roboto Mono",Menlo,Consolas,monospace;
+  --tab-h:60px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));
+  overscroll-behavior-y:none;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+
+/* ---------- 藍晒圖底紋（signature） ---------- */
+.blueprint{
+  background-color:var(--ink);
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:22px 22px;
+  color:#fff;
+}
+
+/* ---------- 標題欄（工程圖 title block） ---------- */
+.hero{padding:26px 18px 20px;position:relative}
+.hero .eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--line);margin:0 0 14px
+}
+.hero h1{
+  margin:0;font-size:clamp(46px,17vw,72px);line-height:.92;
+  font-weight:700;letter-spacing:.02em
+}
+.hero .h1-en{
+  font-family:var(--mono);font-size:12px;letter-spacing:.42em;
+  color:var(--line);margin:10px 0 0
+}
+.titleblock{
+  margin-top:22px;border:1px solid rgba(255,255,255,.35);
+  display:grid;grid-template-columns:repeat(3,1fr)
+}
+.titleblock div{padding:9px 10px;border-right:1px solid rgba(255,255,255,.22)}
+.titleblock div:last-child{border-right:0}
+.titleblock dt{
+  font-family:var(--mono);font-size:9px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--line);margin:0
+}
+.titleblock dd{margin:3px 0 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---------- 通用 ---------- */
+.wrap{padding:18px 16px 8px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px}
+.sec-head:first-child{margin-top:8px}
+.sec-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
+.sec-head span{
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted)
+}
+.card{
+  background:var(--card);border:1px solid rgba(19,69,123,.16);
+  border-radius:2px;box-shadow:0 1px 0 rgba(11,37,69,.04)
+}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.warn{color:var(--brick)}
+
+/* ---------- 首頁入口 ---------- */
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.hub button{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);
+  padding:14px 6px;text-align:center;border-radius:2px
+}
+.hub b{display:block;font-size:13.5px;font-weight:600}
+.hub small{
+  display:block;font-family:var(--mono);font-size:9px;
+  letter-spacing:.16em;color:var(--line);margin-top:4px
+}
+
+/* ---------- 交通卡（車票樣式） ---------- */
+.ticket{margin-bottom:12px;overflow:hidden}
+.ticket .top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;border-bottom:1px dashed rgba(19,69,123,.3)
+}
+.ticket .dir{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted)}
+.ticket .carrier{font-size:13px;font-weight:600}
+.ticket .date{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.ticket .body{display:flex;align-items:center;gap:10px;padding:14px}
+.ticket .end{flex:1;min-width:0}
+.ticket .end.r{text-align:right}
+.ticket .code{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:.05em}
+.ticket .stn{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue)}
+.ticket .mid{flex:0 0 62px;text-align:center;color:var(--line)}
+.ticket .mid hr{border:0;border-top:1px dashed var(--line);margin:4px 0}
+.ticket .mid span{font-family:var(--mono);font-size:9px;letter-spacing:.1em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.tags i{
+  font-style:normal;font-size:10.5px;padding:3px 8px;border-radius:999px;
+  border:1px solid rgba(19,69,123,.25);color:var(--muted)
+}
+
+/* ---------- DAY 頁籤 ---------- */
+.daybar{
+  display:flex;gap:8px;overflow-x:auto;padding:12px 16px;
+  position:sticky;top:0;z-index:5;background:var(--paper);
+  border-bottom:1px solid rgba(19,69,123,.12);scrollbar-width:none
+}
+.daybar::-webkit-scrollbar{display:none}
+.daybar button{
+  flex:0 0 auto;padding:8px 14px;border:1px solid rgba(19,69,123,.25);
+  border-radius:2px;background:#fff;text-align:left;line-height:1.25
+}
+.daybar button b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.daybar button small{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.daybar button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.daybar button[aria-selected="true"] small{color:var(--line)}
+.daybar button.today{border-color:var(--brick);border-width:2px}
+
+/* ---------- 行程線（signature：藍晒圖路線） ---------- */
+.route{position:relative;margin:16px 0 0;padding-left:26px}
+.route::before{
+  content:"";position:absolute;left:7px;top:10px;bottom:26px;
+  border-left:1px dashed var(--line)
+}
+.stop{position:relative;margin-bottom:14px}
+.stop::before{
+  content:"";position:absolute;left:-24px;top:9px;width:9px;height:9px;
+  border:2px solid var(--blue);background:var(--paper);border-radius:50%
+}
+.stop .hd{display:flex;align-items:baseline;gap:9px}
+.stop .t{
+  font-family:var(--mono);font-size:12.5px;font-weight:600;
+  color:var(--blue);font-variant-numeric:tabular-nums;flex:0 0 auto
+}
+.stop .n{font-size:16px;font-weight:700;line-height:1.35}
+.stop .en{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted);margin:2px 0 0
+}
+.stop .addr{font-size:12px;color:var(--muted);margin:5px 0 0}
+.stop .row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tag{
+  font-size:10.5px;padding:2px 7px;border-radius:2px;
+  background:rgba(19,69,123,.08);color:var(--blue)
+}
+.tag--eat{background:rgba(180,71,47,.1);color:var(--brick)}
+.nav-btn{
+  margin-left:auto;background:var(--brick);color:#fff;
+  padding:7px 14px;border-radius:2px;font-size:12.5px;font-weight:600;
+  letter-spacing:.05em
+}
+.route-all{
+  display:block;width:100%;text-align:center;margin:4px 0 18px;
+  padding:13px;background:var(--ink);color:#fff;border-radius:2px;
+  font-size:13.5px;font-weight:600;letter-spacing:.04em
+}
+
+/* ---------- 清單 ---------- */
+.chk-group{margin-bottom:18px}
+.chk-group h3{
+  margin:0 0 8px;font-size:13px;font-weight:700;
+  padding-bottom:6px;border-bottom:1px solid rgba(19,69,123,.18)
+}
+.chk{display:flex;align-items:flex-start;gap:10px;padding:9px 2px;width:100%;text-align:left}
+.chk .box{
+  flex:0 0 18px;width:18px;height:18px;margin-top:2px;
+  border:1.5px solid var(--blue);border-radius:2px;position:relative
+}
+.chk[aria-checked="true"] .box{background:var(--blue)}
+.chk[aria-checked="true"] .box::after{
+  content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+.chk[aria-checked="true"] .lbl{color:var(--muted);text-decoration:line-through}
+.chk .lbl{font-size:14.5px}
+.progress{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  color:var(--muted);margin:0 0 14px
+}
+.reset{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  color:var(--muted);border-bottom:1px solid currentColor;padding-bottom:1px
+}
+
+/* ---------- 底部導覽 ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  height:calc(var(--tab-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(19,69,123,.16)
+}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted)}
+.tabbar button b{font-size:11.5px;font-weight:600}
+.tabbar button small{font-family:var(--mono);font-size:8px;letter-spacing:.14em}
+.tabbar button[aria-current="page"]{color:var(--ink)}
+.tabbar button[aria-current="page"] b{position:relative}
+.tabbar button[aria-current="page"] b::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--brick)
+}
+
+.view{display:none}
+.view.on{display:block;animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+.disclaimer{
+  margin:26px 0 8px;padding:12px 14px;border:1px dashed rgba(19,69,123,.3);
+  font-size:11.5px;color:var(--muted);line-height:1.65;border-radius:2px
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 首頁 ================= -->
+<section id="v-home" class="view on">
+  <header class="hero blueprint">
+    <p class="eyebrow">Personal Travel Guide</p>
+    <h1 id="home-city">台南</h1>
+    <p class="h1-en" id="home-en">TAINAN</p>
+    <dl class="titleblock">
+      <div><dt>Dates</dt><dd id="tb-dates">—</dd></div>
+      <div><dt>Days</dt><dd id="tb-days">—</dd></div>
+      <div><dt>Stops</dt><dd id="tb-stops">—</dd></div>
+    </dl>
+    <div class="hub">
+      <button data-go="days"><b>每日行程</b><small>DAILY</small></button>
+      <button data-go="map"><b>地圖導航</b><small>MAP</small></button>
+      <button data-go="prep"><b>行前準備</b><small>PREP</small></button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="sec-head"><h2>交通</h2><span>Transport</span></div>
+    <div id="home-transport"></div>
+
+    <div class="sec-head"><h2>住宿</h2><span>Stay</span></div>
+    <div id="home-stays"></div>
+
+    <p class="disclaimer">
+      本頁行程內容為<b>範例資料</b>，請於 <code>data.js</code> 中替換。<br>
+      座標／地址／營業時間取自 Google Places（2026-08-20 查詢），出發前請自行複查。
+    </p>
+  </div>
+</section>
+
+<!-- ================= 每日 ================= -->
+<section id="v-days" class="view">
+  <div class="daybar" id="daybar" role="tablist"></div>
+  <div class="wrap" id="day-body"></div>
+</section>
+
+<!-- ================= 地圖 ================= -->
+<section id="v-map" class="view">
+  <div class="wrap">
+    <div class="sec-head"><h2>全部地點</h2><span>All Stops</span></div>
+    <p class="note" style="margin-bottom:14px">每一列可直接開啟 Google Maps 導航。</p>
+    <div id="map-body"></div>
+  </div>
+</section>
+
+<!-- ================= 準備 ================= -->
+<section id="v-prep" class="view">
+  <div class="wrap">
+    <div class="sec-head"><h2>行前準備</h2><span>Checklist</span></div>
+    <p class="progress" id="chk-progress">—</p>
+    <div id="prep-body"></div>
+    <button class="reset" id="chk-reset">清除所有勾選</button>
+    <p class="disclaimer">勾選狀態只存在這台裝置的瀏覽器（localStorage），不會上傳。清除瀏覽器資料會一併消失。</p>
+  </div>
+</section>
+
+<!-- ================= 底部導覽 ================= -->
+<nav class="tabbar">
+  <button data-go="home"><b>首頁</b><small>HOME</small></button>
+  <button data-go="days"><b>每日</b><small>DAILY</small></button>
+  <button data-go="map"><b>地圖</b><small>MAP</small></button>
+  <button data-go="prep"><b>準備</b><small>PREP</small></button>
+</nav>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 工具 ---------- */
+  var WD = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function dayDate(i) {
+    var p = TRIP.startDate.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setDate(d.getDate() + i);
+    return d;
+  }
+  function fmtMD(d) {
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function fmtFull(d) {
+    return fmtMD(d) + '（' + WD[d.getDay()] + '）';
+  }
+  function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+           a.getMonth() === b.getMonth() &&
+           a.getDate() === b.getDate();
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ---------- Google Maps URLs（api=1，不需 API Key） ---------- */
+  function urlPoint(stop) {
+    var u = 'https://www.google.com/maps/search/?api=1&query=' +
+            encodeURIComponent(stop.lat + ',' + stop.lng);
+    if (stop.placeId) u += '&query_place_id=' + encodeURIComponent(stop.placeId);
+    return u;
+  }
+  // 注意：Maps URLs 單一 URL 上限 2048 字元。waypoints 數量上限我未查證官方文件，
+  // 此處保守取 8 個中繼點；超過的中繼點會被略過。
+  var MAX_WAYPOINTS = 8;
+  function urlRoute(stops) {
+    if (!stops || stops.length < 2) return stops && stops.length ? urlPoint(stops[0]) : '#';
+    var ll = function (s) { return s.lat + ',' + s.lng; };
+    var origin = ll(stops[0]);
+    var dest = ll(stops[stops.length - 1]);
+    var mid = stops.slice(1, -1).slice(0, MAX_WAYPOINTS).map(ll);
+    var u = 'https://www.google.com/maps/dir/?api=1' +
+            '&origin=' + encodeURIComponent(origin) +
+            '&destination=' + encodeURIComponent(dest) +
+            '&travelmode=' + encodeURIComponent(TRIP.travelMode || 'driving');
+    if (mid.length) u += '&waypoints=' + encodeURIComponent(mid.join('|'));
+    return u;
+  }
+
+  /* ---------- 首頁 ---------- */
+  function renderHome() {
+    var total = TRIP.days.reduce(function (n, d) { return n + d.stops.length; }, 0);
+    var last = dayDate(TRIP.days.length - 1);
+    document.getElementById('home-city').textContent = TRIP.city;
+    document.getElementById('home-en').textContent = TRIP.cityEn;
+    document.getElementById('tb-dates').textContent = fmtMD(dayDate(0)) + '–' + fmtMD(last);
+    document.getElementById('tb-days').textContent = TRIP.days.length + ' 天';
+    document.getElementById('tb-stops').textContent = total + ' 站';
+
+    document.getElementById('home-transport').innerHTML = TRIP.transport.map(function (t) {
+      return '<div class="card ticket">' +
+        '<div class="top">' +
+          '<span class="dir">' + esc(t.dir) + ' ｜ ' + esc(t.dirZh) + '</span>' +
+          '<span class="date">' + esc(fmtFull(dayDate(t.dayIndex))) + '</span>' +
+        '</div>' +
+        '<div style="padding:10px 14px 0"><b class="carrier">' + esc(t.carrier) + '　' + esc(t.code) + '</b></div>' +
+        '<div class="body">' +
+          '<div class="end"><div class="code">' + esc(t.fromCode) + '</div>' +
+            '<div class="stn">' + esc(t.fromName) + '</div>' +
+            '<div class="time">' + esc(t.fromTime) + '</div></div>' +
+          '<div class="mid"><hr><span>→</span><hr></div>' +
+          '<div class="end r"><div class="code">' + esc(t.toCode) + '</div>' +
+            '<div class="stn">' + esc(t.toName) + '</div>' +
+            '<div class="time">' + esc(t.toTime) + '</div></div>' +
+        '</div>' +
+        '<div class="tags">' + (t.tags || []).map(function (x) {
+          return '<i>' + esc(x) + '</i>';
+        }).join('') + '</div>' +
+        (t.note ? '<p class="note" style="padding:0 14px 12px">' + esc(t.note) + '</p>' : '') +
+      '</div>';
+    }).join('');
+
+    document.getElementById('home-stays').innerHTML = TRIP.stays.map(function (s) {
+      return '<div class="card" style="padding:14px;margin-bottom:12px">' +
+        '<div style="display:flex;align-items:baseline;gap:8px">' +
+          '<b style="font-size:16px">' + esc(s.name) + '</b>' +
+          '<span class="tag">' + esc(s.area) + '</span>' +
+        '</div>' +
+        '<p class="note">' + esc(fmtMD(dayDate(s.checkIn))) + ' → ' + esc(fmtMD(dayDate(s.checkOut))) +
+          '　·　' + esc(s.addr) + '</p>' +
+        (s.note ? '<p class="note">' + esc(s.note) + '</p>' : '') +
+        '<div class="row" style="display:flex;margin-top:10px">' +
+          '<a class="nav-btn" style="margin-left:auto" target="_blank" rel="noopener" href="' +
+            esc(urlPoint(s)) + '">導航</a>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- 每日 ---------- */
+  var activeDay = 0;
+
+  function todayIndex() {
+    var now = new Date();
+    for (var i = 0; i < TRIP.days.length; i++) {
+      if (isSameDay(dayDate(i), now)) return i;
+    }
+    return -1;
+  }
+
+  function renderDayBar() {
+    var ti = todayIndex();
+    document.getElementById('daybar').innerHTML = TRIP.days.map(function (d, i) {
+      return '<button role="tab" data-day="' + i + '" aria-selected="' + (i === activeDay) + '"' +
+        (i === ti ? ' class="today"' : '') + '>' +
+        '<b>DAY ' + (i + 1) + '</b><small>' + esc(fmtFull(dayDate(i))) + '</small></button>';
+    }).join('');
+  }
+
+  function renderDay() {
+    var d = TRIP.days[activeDay];
+    var html =
+      '<div class="sec-head"><h2>' + esc(d.theme) + '</h2><span>' + esc(d.themeEn) + '</span></div>' +
+      '<a class="route-all" target="_blank" rel="noopener" href="' + esc(urlRoute(d.stops)) + '">' +
+        '開啟今日路線（Google Maps）</a>' +
+      '<div class="route">' +
+      d.stops.map(function (s) {
+        var eat = s.tag === '吃';
+        return '<div class="stop">' +
+          '<div class="hd"><span class="t">' + esc(s.time) + '</span>' +
+            '<span class="n">' + esc(s.name) + '</span></div>' +
+          '<p class="en">' + esc(s.en || '') + '</p>' +
+          '<p class="addr">' + esc(s.addr || '') + '</p>' +
+          (s.note ? '<p class="note' + (/⚠️/.test(s.note) ? ' warn' : '') + '">' + esc(s.note) + '</p>' : '') +
+          '<div class="row">' +
+            (s.tag ? '<span class="tag' + (eat ? ' tag--eat' : '') + '">' + esc(s.tag) + '</span>' : '') +
+            '<a class="nav-btn" target="_blank" rel="noopener" href="' + esc(urlPoint(s)) + '">導航</a>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+      '</div>';
+    document.getElementById('day-body').innerHTML = html;
+  }
+
+  /* ---------- 地圖 ---------- */
+  function renderMap() {
+    var html = TRIP.days.map(function (d, i) {
+      return '<div class="sec-head" style="margin-top:20px"><h2>DAY ' + (i + 1) + '　' + esc(d.theme) + '</h2>' +
+        '<span>' + esc(fmtMD(dayDate(i))) + '</span></div>' +
+        d.stops.map(function (s) {
+          return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:8px">' +
+            '<div style="flex:1;min-width:0">' +
+              '<b style="font-size:14.5px">' + esc(s.name) + '</b>' +
+              '<p class="addr" style="margin:3px 0 0">' + esc(s.addr || '') + '</p>' +
+            '</div>' +
+            '<a class="nav-btn" target="_blank" rel="noopener" href="' + esc(urlPoint(s)) + '">導航</a>' +
+          '</div>';
+        }).join('');
+    }).join('');
+    document.getElementById('map-body').innerHTML = html;
+  }
+
+  /* ---------- 行前準備 ---------- */
+  var CHK_KEY = 'tainan-checklist-v1';
+  var checked = {};
+  try {
+    checked = JSON.parse(localStorage.getItem(CHK_KEY) || '{}');
+  } catch (e) {
+    checked = {};
+  }
+  function saveChk() {
+    try { localStorage.setItem(CHK_KEY, JSON.stringify(checked)); }
+    catch (e) { console.warn('無法寫入 localStorage', e); }
+  }
+  function renderPrep() {
+    var done = 0, total = 0;
+    var html = TRIP.checklist.map(function (g) {
+      return '<div class="chk-group"><h3>' + esc(g.group) + '</h3>' +
+        g.items.map(function (it) {
+          var key = g.group + '::' + it;
+          total++;
+          if (checked[key]) done++;
+          return '<button class="chk" role="checkbox" aria-checked="' + (!!checked[key]) +
+            '" data-key="' + esc(key) + '">' +
+            '<span class="box"></span><span class="lbl">' + esc(it) + '</span></button>';
+        }).join('') +
+      '</div>';
+    }).join('');
+    document.getElementById('prep-body').innerHTML = html;
+    document.getElementById('chk-progress').textContent = done + ' / ' + total + ' 已完成';
+  }
+
+  /* ---------- 路由 ---------- */
+  var VIEWS = ['home', 'days', 'map', 'prep'];
+  function go(name) {
+    if (VIEWS.indexOf(name) < 0) name = 'home';
+    VIEWS.forEach(function (v) {
+      document.getElementById('v-' + v).classList.toggle('on', v === name);
+    });
+    document.querySelectorAll('.tabbar button').forEach(function (b) {
+      if (b.dataset.go === name) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    if (location.hash !== '#' + name) location.hash = name;
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', function (e) {
+    var goBtn = e.target.closest('[data-go]');
+    if (goBtn) { go(goBtn.dataset.go); return; }
+
+    var dayBtn = e.target.closest('[data-day]');
+    if (dayBtn) {
+      activeDay = Number(dayBtn.dataset.day);
+      renderDayBar(); renderDay();
+      return;
+    }
+
+    var chk = e.target.closest('.chk');
+    if (chk) {
+      var k = chk.dataset.key;
+      checked[k] = !checked[k];
+      saveChk(); renderPrep();
+      return;
+    }
+
+    if (e.target.id === 'chk-reset') {
+      checked = {}; saveChk(); renderPrep();
+    }
+  });
+
+  window.addEventListener('hashchange', function () {
+    go(location.hash.replace('#', ''));
+  });
+
+  /* ---------- 啟動 ---------- */
+  var ti = todayIndex();
+  if (ti >= 0) activeDay = ti;
+  renderHome();
+  renderDayBar();
+  renderDay();
+  renderMap();
+  renderPrep();
+  go(location.hash ? location.hash.replace('#', '') : 'home');
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+        console.error('Service Worker 註冊失敗：', err);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
