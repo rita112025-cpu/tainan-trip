@@ -1,5 +1,5 @@
 /* sw.js — 離線快取。改了任何檔案，記得把 CACHE 版本號 +1，否則使用者會拿到舊版 */
-const CACHE = 'tainan-v2';
+const CACHE = 'tainan-v3';
 const ASSETS = [
   './',
   './index.html',
