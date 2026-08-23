@@ -111,7 +111,7 @@ const TRIP = {
           placeId: 'ChIJFbzVrGJ2bjQRkZC9jslaIgs',
           addr: '台南市中西區南門路2號',
           note: '營業 08:30–17:30（Google 資料）', tag: '景點' },
-        { time: '11:30', name: '周氏蝦捲（安平總店）', en: "Chow's Shrimp Rolls", lat: 22.9981946, lng: 120.1746147,
+        { time: '11:30', name: '周氏蝦捲（安平總店）', en: "Chow's Shrimp Rolls", lat: 22.9981946, lng: 120.1746147, placeId: 'ChIJa7BtvxF2bjQRLe7lWvAbqMU',
           addr: '台南市安平區安平路408-1號',
           note: '⚠️ 已購 Klook 兌換券 ×2（炸蝦捲+魚鬆肉燥飯+綜合湯+杏仁豆腐），兌換日期 2026/8/28（週五），憑證 QR code 請查 Klook App；電話 06-2801304；營業 10:00–21:00，全年無休；注意勿跑到安平路125號「老店」（另一家分店，時間不同）；週五晚間人潮多，11:30 用餐算離峰時段', tag: '吃' },
         { time: '13:30', name: '安平老街散步', en: 'Anping Old Street', lat: 23.0015093, lng: 120.1606244,
