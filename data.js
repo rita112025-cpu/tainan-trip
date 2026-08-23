@@ -46,7 +46,7 @@ const TRIP = {
     {
       name: '劇院酒店-台南成功館 (The Theatre Tainan ChengGong)', area: '北區',
       checkIn: 0, checkOut: 3,          // 8/26 入住 → 8/29 退房，共 3 晚
-      lat: 22.99723, lng: 120.20786,
+      lat: 22.9980758, lng: 120.20788, placeId: 'ChIJv60T4mt3bjQR1MPsMZFBSRo',
       addr: '台南市北區成功路46號（704003）',
       note: '入住15:00／退房11:00；步行7分鐘至台南火車站、1分鐘至7-11；無停車場；標準雙床房2人；房內無一次性備品，續住不每日換床單毛巾；訂房確認信請查 Agoda App／email。電話 +886-6-2258121'
     }
@@ -62,7 +62,7 @@ const TRIP = {
           placeId: 'ChIJfXKoA6ZzbjQRrgQ9yogpRsI',
           addr: '台南市歸仁區歸仁大道100號',
           note: '轉台鐵沙崙線約 25 分鐘進市區', tag: '交通' },
-        { time: '15:00', name: '飯店 Check-in：劇院酒店-台南成功館', en: 'Hotel Check-in', lat: 22.99723, lng: 120.20786,
+        { time: '15:00', name: '飯店 Check-in：劇院酒店-台南成功館', en: 'Hotel Check-in', lat: 22.9980758, lng: 120.20788,
           addr: '台南市北區成功路46號',
           note: '⚠️ 座標為推估，請出發前核對', tag: '住宿' },
         { time: '16:00', name: '林百貨', en: 'Hayashi Dept. Store', lat: 22.9917925, lng: 120.2025232,
@@ -126,7 +126,7 @@ const TRIP = {
       theme: '奇美博物館＋返程',
       themeEn: 'MUSEUM & DEPARTURE',
       stops: [
-        { time: '09:00', name: '退房：劇院酒店-台南成功館', en: 'Hotel Check-out', lat: 22.99723, lng: 120.20786,
+        { time: '09:00', name: '退房：劇院酒店-台南成功館', en: 'Hotel Check-out', lat: 22.9980758, lng: 120.20788,
           addr: '台南市北區成功路46號',
           note: '退房 11:00 前；可寄放行李', tag: '住宿' },
         { time: '09:30', name: '奇美博物館', en: 'Chimei Museum', lat: 22.9345608, lng: 120.2260268,
