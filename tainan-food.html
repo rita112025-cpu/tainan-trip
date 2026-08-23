@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#251A14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>台南吃什麼・美食導航地圖</title>
+<style>
+:root{
+  --ink:#251a14;
+  --paper:#f7f1e3;
+  --card:#fffdf8;
+  --red:#a3291d;
+  --amber:#b8802a;
+  --jade:#2e6b55;
+  --stone:#8c8175;
+  --line:rgba(37,26,20,.14);
+  --line-strong:rgba(37,26,20,.28);
+  --serif:"Noto Serif TC","Songti TC","Source Han Serif TC",serif;
+  --sans:"Noto Sans TC","PingFang TC","Heiti TC",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+a{color:inherit}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+
+/* ---------- 頁首 ---------- */
+.hero{background:var(--ink);color:var(--paper);padding:22px 18px 18px;padding-top:calc(22px + env(safe-area-inset-top))}
+.hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:#c9a86a;text-transform:uppercase}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.15;margin:8px 0 6px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:#e0713f}
+.hero p{margin:0;font-size:12.5px;color:rgba(247,241,227,.72)}
+.hero .rule{height:2px;background:var(--red);width:46px;margin:12px 0 0}
+
+/* ---------- 控制列 ---------- */
+.controls{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0 8px}
+.row{padding:0 14px}
+.search{width:100%;padding:11px 13px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);font-size:16px;color:var(--ink)}
+.search::placeholder{color:var(--stone)}
+.search:focus{outline:2px solid var(--amber);outline-offset:1px}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:9px 14px 3px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line-strong);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap;transition:.12s}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.day[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.chip.live[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:#fff}
+.chip .k{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:4px}
+
+.meta{padding:8px 14px 0;font-family:var(--mono);font-size:11.5px;color:var(--stone);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sortbtn{border:none;background:none;padding:0;font-family:var(--mono);font-size:11.5px;color:var(--red);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 卡片 ---------- */
+.list{padding:12px 14px 40px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px 12px;position:relative}
+.card.shut{opacity:.55}
+.eyebrow2{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--red);text-transform:uppercase}
+.name{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.28;margin:3px 0 5px;letter-spacing:.01em}
+.facts{display:flex;flex-wrap:wrap;gap:5px 12px;font-family:var(--mono);font-size:12px;color:var(--stone);margin-bottom:9px}
+.facts b{color:var(--ink);font-weight:600}
+.badge{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid currentColor;vertical-align:2px}
+.badge.now{color:var(--jade)}
+.badge.far{color:var(--amber)}
+
+/* 24 小時刻度條 */
+.clock{margin:2px 0 9px}
+.bar{position:relative;height:16px;background:rgba(37,26,20,.07);border-radius:4px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;background:var(--amber);opacity:.9}
+.seg.open{background:var(--jade)}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(37,26,20,.16)}
+.needle{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--stone);margin-top:2px}
+.hourtext{font-family:var(--mono);font-size:12px;margin-top:5px;color:var(--ink)}
+.hourtext.closed{color:var(--stone)}
+
+.addr{font-size:13px;color:#5c5148;margin:0 0 11px}
+.acts{display:grid;grid-template-columns:1fr 1fr auto;gap:7px}
+.btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 8px;border-radius:9px;border:1px solid var(--line-strong);background:transparent;text-decoration:none;font-size:14px;font-weight:500;min-height:44px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.btn.tel{padding:11px 13px}
+.btn:active{transform:translateY(1px)}
+
+.empty{padding:44px 20px;text-align:center;color:var(--stone)}
+.empty b{display:block;font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:6px}
+
+/* ---------- 頁尾 ---------- */
+footer{border-top:1px solid var(--line);margin:0 14px;padding:18px 0 34px;font-size:12px;color:var(--stone)}
+footer h2{font-family:var(--serif);font-size:14px;color:var(--ink);margin:0 0 6px}
+footer code{font-family:var(--mono);font-size:11.5px;background:rgba(37,26,20,.06);padding:1px 4px;border-radius:3px}
+footer details{margin-top:10px}
+footer summary{color:var(--red);cursor:pointer}
+footer pre{font-family:var(--mono);font-size:11px;background:var(--ink);color:#e8dfcc;padding:11px;border-radius:8px;overflow-x:auto;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:680px){
+  .list{max-width:640px;margin:0 auto}
+  .hero,.row,.chips,.meta,footer{max-width:640px;margin-left:auto;margin-right:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">TAINAN · EAT</div>
+  <h1>台南<em>吃什麼</em></h1>
+  <p>先看今天有沒有開，再按導航出發。</p>
+  <div class="rule"></div>
+</header>
+
+<div class="controls">
+  <div class="row"><input id="q" class="search" type="search" placeholder="搜尋店名、菜色或路名⋯⋯" autocomplete="off"></div>
+  <div class="chips" id="dayChips"></div>
+  <div class="chips" id="catChips"></div>
+  <div class="meta"><span id="count"></span><button class="sortbtn" id="sortBtn"></button></div>
+</div>
+
+<main class="list" id="list"></main>
+
+<footer>
+  <h2>資料來源與使用方式</h2>
+  <p>店名、地址、座標、評分、營業時間取自 <b>Google Places</b>，查詢日期 <b>2026-08-23</b>。營業時間與公休日經常變動，出發前請再確認一次；地址由 Google 提供的英文格式轉寫為中文。</p>
+  <p>「導航」會開啟 Google 地圖路線規劃；「地圖」開啟店家頁面（可看照片、評論、最新營業時間）。</p>
+  <details>
+    <summary>要新增店家的話（可延續版說明）</summary>
+    <p>打開這個 HTML 檔，找到 <code>const PLACES = [</code>，照下面格式加一筆就好。只有 <code>n / lat / lng</code> 是必填，其他都可以省略。</p>
+    <pre>{
+  n:"店名",              // 必填
+  c:"分類",              // 會自動出現在上面的分類列
+  d:"中西區",            // 行政區
+  a:"中西區某某路 100 號",
+  lat:22.9975, lng:120.1990,   // 必填：Google 地圖上長按 → 複製座標
+  pid:"ChIJ...",         // Google place_id，有填的話導航會更準
+  r:4.5, rc:1200,        // 評分、評論數
+  p:1,                   // 價位 1~4
+  tel:"06-000-0000",
+  h:["Closed","10:00 AM – 4:00 PM","10:00 AM – 4:00 PM",
+     "10:00 AM – 4:00 PM","10:00 AM – 4:00 PM",
+     "10:00 AM – 4:00 PM","Closed"]   // 週一→週日，直接貼 Google 上的英文時間
+},</pre>
+    <p><code>h</code> 陣列可以直接把 Google 地圖上的營業時間原文貼進來，程式會自己換算成上面的時間刻度條。沒有資料就填 <code>"Closed"</code> 或整個 <code>h</code> 不寫。</p>
+  </details>
+</footer>
+
+<script>
+/* =======================================================================
+   資料區 — 要新增／修改店家，只需要動這個陣列
+   欄位：n 店名 / c 分類 / d 行政區 / a 地址 / lat,lng 座標 / pid place_id
+        r 評分 / rc 評論數 / p 價位 / tel 電話 / h 週一→週日營業時間原文
+   ======================================================================= */
+const PLACES = [
+/* --- 牛肉湯 --- */
+{n:"豪牛牛肉湯",c:"牛肉湯",d:"中西區",a:"中西區西門路二段359號",lat:22.99808,lng:120.1998684,pid:"ChIJy39CtpF3bjQRc8tjZ7W_n5Y",r:4.9,rc:15742,p:2,tel:"06-223-2568",
+ h:["Closed","10:30 AM – 4:00 PM","10:00 AM – 4:30 PM","10:00 AM – 4:30 PM","10:00 AM – 4:30 PM","10:00 AM – 4:30 PM","10:00 AM – 4:00 PM"]},
+{n:"阿蓮牛肉湯（台南公園店）",c:"牛肉湯",d:"中西區",a:"中西區公園路57號",lat:22.99499,lng:120.2053302,pid:"ChIJv67MHQB3bjQRdazMuVcqAME",r:4.9,rc:15536,p:2,tel:"06-222-6828",
+ h:["Closed","11:00 AM – 11:30 PM","11:00 AM – 11:30 PM","11:00 AM – 11:30 PM","11:00 AM – 11:30 PM","11:00 AM – 11:30 PM","11:00 AM – 11:30 PM"]},
+{n:"六千牛肉湯",c:"牛肉湯",d:"中西區",a:"中西區海安路一段63號",lat:22.9892199,lng:120.1948478,pid:"ChIJuSIMDFR2bjQRO5xlAsCglKA",r:4.3,rc:4773,p:1,tel:"06-222-7603",
+ h:["Closed","Closed","Closed","5:00 – 11:00 AM","5:00 – 11:00 AM","5:00 – 11:00 AM","5:00 – 11:00 AM"]},
+{n:"鬍鬚忠牛肉湯",c:"牛肉湯",d:"中西區",a:"中西區民族路三段91號",lat:22.998374,lng:120.196903,pid:"ChIJ7f-bjmZ2bjQRZXmwL_jWvpQ",r:4.1,rc:5902,p:2,
+ h:["4:30 PM – 12:00 AM","4:30 PM – 8:00 AM","4:30 PM – 8:00 AM","4:30 PM – 8:00 AM","4:30 PM – 8:00 AM","4:30 PM – 8:00 AM","4:30 PM – 8:00 AM"]},
+{n:"阿財牛肉湯 A-Cai Beef Soup",c:"牛肉湯",d:"安平區",a:"安平區古堡街5號",lat:22.9994764,lng:120.1614754,pid:"ChIJv9hbKx12bjQRJmLpqLWzqsk",r:4.4,rc:9222,p:2,tel:"06-226-1252",
+ h:["12:00 – 9:00 PM","12:00 – 9:00 PM","Closed","12:00 – 9:00 PM","12:00 – 9:00 PM","12:00 – 9:00 PM","12:00 – 9:00 PM"]},
+
+/* --- 飯食 --- */
+{n:"矮仔成蝦仁飯",c:"蝦仁飯",d:"中西區",a:"中西區海安路一段66號",lat:22.9889795,lng:120.1952292,pid:"ChIJxS-IQnp2bjQRMNnOsP0ijkg",r:3.6,rc:8474,p:1,tel:"06-220-1897",
+ h:["8:30 AM – 7:30 PM","Closed","8:30 AM – 7:30 PM","8:30 AM – 7:30 PM","8:30 AM – 7:30 PM","8:30 AM – 7:30 PM","8:30 AM – 7:30 PM"]},
+{n:"集品蝦仁飯",c:"蝦仁飯",d:"中西區",a:"中西區海安路一段107號",lat:22.9902222,lng:120.1950917,pid:"ChIJM-GE8np2bjQRsTnfVRNIlkY",r:3.7,rc:6437,p:1,tel:"06-226-3929",
+ h:["9:30 AM – 8:00 PM","9:30 AM – 8:00 PM","9:30 AM – 8:00 PM","9:30 AM – 8:00 PM","9:30 AM – 8:00 PM","9:30 AM – 8:00 PM","9:30 AM – 8:00 PM"]},
+{n:"好地方蝦仁肉絲飯",c:"蝦仁飯",d:"中西區",a:"中西區成功路377號",lat:23.000534,lng:120.1982649,pid:"ChIJy5qWOmd2bjQRDlPZ27Y7ICY",r:4.2,rc:606,tel:"06-226-8426",
+ h:["Closed","5:00 AM – 12:30 PM","5:00 AM – 12:30 PM","5:00 AM – 12:30 PM","5:00 AM – 12:30 PM","Closed","Closed"]},
+{n:"聖記軟骨飯",c:"飯食",d:"中西區",a:"中西區民生路二段110號",lat:22.9955231,lng:120.1962676,pid:"ChIJD7WKsmV2bjQRNN9Heglk7wA",r:4.4,rc:1591,p:1,tel:"06-226-7379",
+ h:["11:00 AM – 9:00 PM","11:00 AM – 9:00 PM","11:00 AM – 9:00 PM","11:00 AM – 9:00 PM","11:00 AM – 9:00 PM","11:00 AM – 9:00 PM","Closed"]},
+
+/* --- 麵食 --- */
+{n:"小公園擔仔麵",c:"擔仔麵",d:"中西區",a:"中西區西門路二段321號",lat:22.9971649,lng:120.1996052,pid:"ChIJOQURVGF2bjQRDx8EQOisObM",r:4.3,rc:1350,p:1,tel:"06-226-5495",
+ h:["4:30 – 10:00 PM","Closed","Closed","4:30 – 10:00 PM","4:30 – 10:00 PM","4:30 – 10:00 PM","4:30 – 10:00 PM"]},
+{n:"度小月（中正旗艦店）",c:"擔仔麵",d:"中西區",a:"中西區中正路101號",lat:22.9922048,lng:120.2004559,pid:"ChIJwe_HQGN2bjQRl_7n1xm3UVc",r:4.0,rc:3437,p:2,tel:"06-220-0858",
+ h:["11:00 AM – 2:20 PM, 5:00 – 8:40 PM","11:00 AM – 2:20 PM, 5:00 – 8:40 PM","11:00 AM – 2:20 PM, 5:00 – 8:40 PM","11:00 AM – 2:20 PM, 5:00 – 8:40 PM","11:00 AM – 2:20 PM, 5:00 – 8:40 PM","11:00 AM – 2:20 PM, 5:00 – 8:40 PM","11:00 AM – 2:20 PM, 5:00 – 8:40 PM"]},
+{n:"小豐川",c:"麵食",d:"中西區",a:"中西區國華街三段261號",lat:22.9995748,lng:120.1997187,pid:"ChIJ5x0S1mB2bjQRZw0RpqtEIqo",r:4.7,rc:1068,p:1,
+ h:["Closed","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM"]},
+{n:"邱家小卷米粉",c:"小卷米粉",d:"中西區",a:"中西區國華街三段251號",lat:22.9992354,lng:120.199585,pid:"ChIJZ1Zt6WR2bjQRNzPYYyIaN5Q",r:4.0,rc:8866,p:1,tel:"06-221-0517",
+ h:["Closed","11:00 AM – 5:00 PM","11:00 AM – 5:00 PM","11:00 AM – 5:00 PM","11:00 AM – 5:00 PM","11:00 AM – 5:00 PM","11:00 AM – 5:00 PM"]},
+
+/* --- 鱔魚 --- */
+{n:"進福炒鱔魚專家",c:"鱔魚意麵",d:"中西區",a:"中西區府前路一段46號",lat:22.9890848,lng:120.2097829,pid:"ChIJRaExHIZ2bjQRiuS7JaUHRSM",r:4.0,rc:5436,p:2,tel:"06-221-0671",
+ h:["10:30 AM – 11:00 PM","10:30 AM – 11:00 PM","10:30 AM – 11:00 PM","10:30 AM – 11:00 PM","10:30 AM – 11:00 PM","10:30 AM – 11:00 PM","10:30 AM – 11:00 PM"]},
+{n:"阿江炒鱔魚",c:"鱔魚意麵",d:"中西區",a:"中西區民族路三段89號",lat:22.9983651,lng:120.1969598,pid:"ChIJFcYijGZ2bjQR2ZBm1s7KeBY",r:3.9,rc:5197,p:1,tel:"0937-671-052",
+ h:["Closed","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM"]},
+
+/* --- 碗粿・米糕 --- */
+{n:"台南一味品",c:"碗粿",d:"中西區",a:"中西區國華街三段177號",lat:22.9975513,lng:120.1988988,pid:"ChIJPas6rmZ2bjQRPxhFrp7gRAI",r:4.4,rc:3985,p:1,tel:"06-228-8563",
+ h:["5:00 AM – 5:00 PM","Closed","5:00 AM – 5:00 PM","5:00 AM – 5:00 PM","5:00 AM – 5:00 PM","5:00 AM – 5:00 PM","5:00 AM – 5:00 PM"]},
+{n:"富盛號",c:"碗粿",d:"中西區",a:"中西區國華街三段184號（民族路三段11號）",lat:22.9975504,lng:120.199,pid:"ChIJezCwC8p3bjQRDdtipPr_yZQ",r:4.1,rc:6967,p:1,tel:"06-227-4101",
+ h:["7:00 AM – 4:30 PM","7:00 AM – 4:30 PM","7:00 AM – 4:30 PM","Closed","7:00 AM – 4:30 PM","7:00 AM – 4:30 PM","7:00 AM – 4:30 PM"]},
+{n:"黃家碗粿",c:"碗粿",d:"中西區",a:"中西區永福路二段23號",lat:22.9907103,lng:120.2003069,pid:"ChIJzauVsHx2bjQRP8xvnc4SQsg",r:4.6,rc:1336,p:1,tel:"06-228-0092",
+ h:["Closed","11:30 AM – 6:30 PM","11:30 AM – 6:30 PM","11:30 AM – 6:30 PM","11:30 AM – 6:30 PM","11:30 AM – 6:30 PM","11:30 AM – 6:30 PM"]},
+{n:"上舜碗粿",c:"碗粿",d:"中西區",a:"中西區開山路9號",lat:22.991883,lng:120.2058041,pid:"ChIJ0RaiE4h2bjQRluYRNgu0QCo",r:4.6,rc:1026,p:1,tel:"06-211-0287",
+ h:["7:30 AM – 4:00 PM","Closed","Closed","7:30 AM – 4:00 PM","7:30 AM – 4:00 PM","7:30 AM – 4:00 PM","7:30 AM – 4:00 PM"]},
+{n:"麻豆阿蘭碗粿",c:"碗粿",d:"麻豆區",a:"麻豆區中山路179-8號（距市區約25公里）",lat:23.1846849,lng:120.2414081,pid:"ChIJScMFrVB_bjQRs2dwVTAYh8g",r:4.2,rc:21729,p:1,tel:"06-572-4035",
+ h:["6:30 AM – 6:30 PM","6:30 AM – 6:30 PM","6:30 AM – 6:30 PM","6:30 AM – 6:30 PM","6:30 AM – 6:30 PM","6:30 AM – 6:30 PM","6:30 AM – 6:30 PM"]},
+{n:"保安路米糕",c:"米糕",d:"中西區",a:"中西區保安路16號",lat:22.9902938,lng:120.1972159,pid:"ChIJKXEHGnt2bjQRoVIIZZ3UzPQ",r:4.3,rc:2418,p:1,tel:"06-224-8112",
+ h:["10:00 AM – 8:00 PM","Closed","Closed","10:00 AM – 8:00 PM","10:00 AM – 8:00 PM","10:00 AM – 8:00 PM","10:00 AM – 8:00 PM"]},
+{n:"無名米糕",c:"米糕",d:"中西區",a:"中西區中山路8巷5號",lat:22.9926953,lng:120.2059917,pid:"ChIJ9UWjMoh2bjQR9YQPwztJVDA",r:4.2,rc:4483,p:1,tel:"06-223-3817",
+ h:["9:30 AM – 3:00 PM, 5:00 – 8:00 PM","9:30 AM – 3:00 PM, 5:00 – 8:00 PM","9:30 AM – 3:00 PM, 5:00 – 8:00 PM","9:30 AM – 3:00 PM, 5:00 – 8:00 PM","9:30 AM – 3:00 PM, 5:00 – 8:00 PM","9:30 AM – 3:00 PM, 5:00 – 8:00 PM","Closed"]},
+{n:"戽斗米糕",c:"米糕",d:"中西區",a:"中西區金華路四段98號",lat:22.998508,lng:120.194944,pid:"ChIJxcimEmZ2bjQRMvkpLV21FAU",r:4.0,rc:2322,p:1,tel:"06-220-0556",
+ h:["5:30 PM – 12:00 AM","Closed","5:30 PM – 12:00 AM","5:30 PM – 12:00 AM","5:30 PM – 12:00 AM","5:30 PM – 12:00 AM","5:30 PM – 12:00 AM"]},
+
+/* --- 粥・虱目魚 --- */
+{n:"悅津鹹粥",c:"鹹粥",d:"中西區",a:"中西區西門路二段332號",lat:22.9976263,lng:120.2007187,pid:"ChIJ15yaQWF2bjQRZWiE9z_Frhs",r:3.7,rc:5395,p:1,tel:"06-222-8490",
+ h:["Open 24 hours","Open 24 hours","Open 24 hours","Open 24 hours","Open 24 hours","Open 24 hours","Open 24 hours"]},
+{n:"阿星鹹粥",c:"鹹粥",d:"中西區",a:"中西區民族路三段289號",lat:23.0000073,lng:120.1922409,pid:"ChIJd2V9k2h2bjQR2QrUIg9vI0M",r:4.4,rc:2844,p:1,tel:"06-220-0941",
+ h:["Closed","6:00 AM – 12:50 PM","6:00 AM – 12:50 PM","6:00 AM – 12:50 PM","6:00 AM – 12:50 PM","6:00 AM – 12:50 PM","6:00 AM – 12:50 PM"]},
+{n:"木木海產粥",c:"鹹粥",d:"中西區",a:"中西區府前路一段327號",lat:22.9899481,lng:120.199829,pid:"ChIJm2zdvQl3bjQRQnin9014KSg",r:4.8,rc:579,p:1,tel:"06-214-6555",
+ h:["Closed","Closed","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","Closed","11:00 AM – 2:00 PM, 5:00 PM – 12:00 AM"]},
+{n:"萬伯鹹粥",c:"鹹粥",d:"北區",a:"北區長榮路四段154號",lat:23.006667,lng:120.2215943,pid:"ChIJCdibau92bjQRAIHogRfjAfQ",r:4.1,rc:1491,p:1,tel:"06-235-2643",
+ h:["11:00 AM – 11:00 PM","11:00 AM – 11:00 PM","11:00 AM – 11:00 PM","11:00 AM – 11:00 PM","11:00 AM – 11:00 PM","11:00 AM – 11:00 PM","11:00 AM – 11:00 PM"]},
+{n:"阿鳳浮水虱目魚羹",c:"虱目魚",d:"中西區",a:"中西區保安路59號",lat:22.9902842,lng:120.1962893,pid:"ChIJD5oR43p2bjQRyfKC3AVxGnM",r:4.3,rc:5001,p:1,tel:"06-225-6646",
+ h:["7:00 AM – 11:00 PM","7:00 AM – 11:00 PM","7:00 AM – 11:00 PM","7:00 AM – 11:00 PM","7:00 AM – 11:00 PM","7:00 AM – 11:00 PM","7:00 AM – 11:00 PM"]},
+
+/* --- 國華街小吃 --- */
+{n:"阿松割包",c:"小吃",d:"中西區",a:"中西區國華街三段181號",lat:22.9975643,lng:120.1989031,pid:"ChIJwcrlsWZ2bjQRuSR57DvjKOE",r:4.1,rc:2724,p:1,tel:"06-211-0453",
+ h:["8:00 AM – 3:30 PM","8:00 AM – 3:30 PM","Closed","Closed","8:00 AM – 3:30 PM","8:00 AM – 3:30 PM","8:00 AM – 3:30 PM"]},
+{n:"金得春捲",c:"春捲",d:"中西區",a:"中西區民族路三段19號",lat:22.9975646,lng:120.1990491,pid:"ChIJCzZbxWZ2bjQR6CUWOMHz1hI",r:3.9,rc:4182,p:1,tel:"06-228-5397",
+ h:["7:30 AM – 4:30 PM","Closed","7:30 AM – 4:30 PM","7:30 AM – 4:30 PM","7:30 AM – 4:30 PM","7:30 AM – 4:30 PM","7:30 AM – 4:30 PM"]},
+{n:"東市場阿真春捲",c:"春捲",d:"中西區",a:"中西區青年路164巷26號（東市場 D227~228 攤）",lat:22.9911493,lng:120.2099783,pid:"ChIJEdQmxYh2bjQRqH3RK-PINsk",r:4.4,rc:277,p:1,tel:"0919-787-822",
+ h:["Closed","8:00 AM – 12:30 PM","8:00 AM – 12:30 PM","8:00 AM – 12:30 PM","8:00 AM – 12:30 PM","8:00 AM – 12:30 PM","8:00 AM – 12:30 PM"]},
+{n:"鮮好吃（國華街在地小吃）",c:"小吃",d:"中西區",a:"中西區國華街三段89號",lat:22.9956076,lng:120.1980814,pid:"ChIJRRodmCx3bjQRIJLhupSBI-k",r:4.9,rc:72,p:1,tel:"0925-157-133",
+ h:["Closed","Closed","11:00 AM – 1:30 PM, 3:30 – 6:30 PM","11:00 AM – 1:30 PM, 3:30 – 6:30 PM","11:00 AM – 1:30 PM, 3:30 – 6:30 PM","11:00 AM – 1:30 PM, 3:00 – 7:00 PM","11:00 AM – 1:30 PM, 3:00 – 7:00 PM"]},
+{n:"古早味麥仔煎",c:"小吃",d:"中西區",a:"中西區西門路一段777號",lat:22.9901165,lng:120.1974556,pid:"ChIJR2ukDXt2bjQRxnS9OXKcWdk",r:4.7,rc:147,p:1,tel:"06-221-7782",
+ h:["Closed","1:00 – 6:00 PM","1:00 – 6:00 PM","1:00 – 6:00 PM","1:00 – 6:00 PM","8:30 AM – 6:00 PM","8:30 AM – 6:00 PM"]},
+{n:"周氏蝦捲（安平路408-1號）",c:"蝦捲",d:"安平區",a:"安平區安平路408-1號",lat:22.9982363,lng:120.1746838,pid:"ChIJa7BtvxF2bjQRLe7lWvAbqMU",r:4.1,rc:12878,p:1,tel:"06-280-1304",
+ h:["10:00 AM – 9:00 PM","10:00 AM – 9:00 PM","10:00 AM – 9:00 PM","10:00 AM – 9:00 PM","10:00 AM – 9:00 PM","10:00 AM – 9:00 PM","10:00 AM – 9:00 PM"]},
+
+/* --- 台菜餐廳 --- */
+{n:"尋真阿霞飯店",c:"台菜",d:"中西區",a:"中西區忠義路二段84巷7號",lat:22.9940875,lng:120.2036807,pid:"ChIJqfAvaGJ2bjQR678EbZXaqfE",r:4.1,rc:3747,p:2,tel:"06-223-1418",
+ h:["Closed","11:00 AM – 2:00 PM, 5:00 – 8:30 PM","11:00 AM – 2:00 PM, 5:00 – 8:30 PM","11:00 AM – 2:00 PM, 5:00 – 8:30 PM","11:00 AM – 2:00 PM, 5:00 – 8:30 PM","11:00 AM – 2:00 PM, 5:00 – 8:30 PM","11:00 AM – 2:00 PM, 5:00 – 8:30 PM"]},
+{n:"阿美飯店",c:"台菜",d:"中西區",a:"中西區民權路二段98號",lat:22.9947456,lng:120.2041059,pid:"ChIJc6JGFGJ2bjQRYxZBVvVHV_A",r:4.2,rc:2257,p:2,tel:"06-222-2848",
+ h:["11:30 AM – 2:00 PM, 5:30 – 8:30 PM","Closed","Closed","11:30 AM – 2:00 PM, 5:00 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 8:30 PM"]},
+{n:"欣欣餐廳",c:"台菜",d:"中西區",a:"中西區民族路二段245號",lat:22.9959875,lng:120.2046119,pid:"ChIJow4l-mF2bjQR6GPReLflq40",r:4.2,rc:1101,p:2,tel:"06-222-2509",
+ h:["11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM","11:30 AM – 2:00 PM, 5:30 – 9:00 PM"]},
+
+/* --- 甜點・冰品 --- */
+{n:"冰鄉",c:"冰品",d:"中西區",a:"中西區民生路一段160號",lat:22.994259,lng:120.2002563,pid:"ChIJHw5hnGN2bjQRg3J4tl0D7rk",r:4.2,rc:5850,p:1,tel:"06-223-4427",
+ h:["12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM","12:00 – 8:00 PM"]},
+{n:"裕成水果店",c:"冰品",d:"中西區",a:"中西區民生路一段122號",lat:22.9940145,lng:120.2009994,pid:"ChIJ949JK2J2bjQRrk9IB5gwAG8",r:4.2,rc:3956,p:1,tel:"06-229-6196",
+ h:["Closed","12:00 PM – 12:00 AM","12:00 PM – 12:00 AM","12:00 PM – 12:00 AM","12:00 PM – 12:00 AM","12:00 PM – 12:00 AM","12:00 PM – 12:00 AM"]},
+{n:"家鄉八寶冰",c:"冰品",d:"中西區",a:"中西區民族路三段218號",lat:22.9996854,lng:120.1940324,pid:"ChIJfYqXQGZ2bjQRwnOENMYf8Rc",r:4.3,rc:1762,p:1,tel:"06-211-3821",
+ h:["12:00 – 10:00 PM","12:00 – 10:00 PM","12:00 – 10:00 PM","12:00 – 10:00 PM","12:00 – 10:00 PM","12:00 – 10:00 PM","12:00 – 10:00 PM"]},
+{n:"德記古早味汕頭豆花",c:"豆花",d:"中西區",a:"中西區和意路76號",lat:22.9885813,lng:120.1979398,pid:"ChIJByxtTmB2bjQRJUpip76-NGc",r:4.6,rc:1243,p:1,tel:"06-214-0737",
+ h:["3:00 PM – 12:00 AM","3:00 PM – 12:00 AM","3:00 PM – 12:00 AM","3:00 PM – 12:00 AM","3:00 PM – 12:00 AM","3:00 PM – 12:00 AM","3:00 PM – 12:00 AM"]},
+{n:"同記安平豆花（民族路店）",c:"豆花",d:"中西區",a:"中西區民族路二段383號",lat:22.9971119,lng:120.2014941,pid:"ChIJ7WYwZWF2bjQRsq-ocdLTpJA",r:4.3,rc:1372,tel:"06-223-1188",
+ h:["10:00 AM – 10:00 PM","10:00 AM – 10:00 PM","10:00 AM – 10:00 PM","10:00 AM – 10:00 PM","10:00 AM – 10:00 PM","10:00 AM – 10:00 PM","10:00 AM – 10:00 PM"]},
+
+/* --- 飲料 --- */
+{n:"兩角銀古早味冬瓜茶",c:"飲料",d:"中西區",a:"中西區永福路二段227巷51號",lat:22.9965849,lng:120.2011357,pid:"ChIJrfEMfWF2bjQRKt9SnJ9mm6o",r:4.4,rc:649,p:1,tel:"06-221-6818",
+ h:["Closed","Closed","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM"]},
+{n:"林義豐冬瓜茶",c:"飲料",d:"安平區",a:"安平區安平路764號",lat:23.0001773,lng:120.1622949,pid:"ChIJ853g2xx2bjQR5L6IGrV8DQU",r:4.5,rc:2564,p:1,tel:"06-221-9197",
+ h:["10:30 AM – 6:00 PM","Closed","10:30 AM – 6:00 PM","10:30 AM – 6:00 PM","10:30 AM – 6:00 PM","10:30 AM – 7:30 PM","10:30 AM – 7:30 PM"]},
+
+/* --- 咖啡・老屋 --- */
+{n:"錫鼓",c:"咖啡",d:"中西區",a:"中西區開山路35巷39弄5號",lat:22.990515,lng:120.207511,pid:"ChIJk4pbGIh2bjQRYuv4E3XSkNk",r:4.6,rc:1294,p:2,tel:"06-221-8958",
+ h:["10:00 AM – 5:30 PM","Closed","10:00 AM – 5:30 PM","10:00 AM – 5:30 PM","10:00 AM – 5:30 PM","10:00 AM – 5:30 PM","10:00 AM – 5:30 PM"]},
+{n:"StableNice BLDG.",c:"咖啡",d:"中西區",a:"中西區南寧街83巷9號",lat:22.9846968,lng:120.1984436,pid:"ChIJfYm5zK93bjQRQezTliFyOXU",r:4.3,rc:936,p:2,
+ h:["10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM","10:00 AM – 6:00 PM"]},
+{n:"果核抵家",c:"咖啡",d:"中西區",a:"中西區民族路二段317巷3號",lat:22.9963856,lng:120.2029851,pid:"ChIJfVsfhmF2bjQRtTPn8ESPaqs",r:4.5,rc:607,tel:"06-221-2792",
+ h:["Closed","9:30 AM – 4:00 PM","9:30 AM – 4:00 PM","9:30 AM – 4:00 PM","9:30 AM – 4:00 PM","9:30 AM – 4:00 PM","9:30 AM – 4:00 PM"]},
+
+/* --- 夜市 --- */
+{n:"花園夜市",c:"夜市",d:"北區",a:"北區海安路三段533號",lat:23.0112387,lng:120.2002271,pid:"ChIJx7B27Vl2bjQRXNQQFasKOKI",r:4.3,rc:50348,
+ h:["Closed","Closed","Closed","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM","5:00 PM – 12:00 AM"]},
+{n:"大東夜市",c:"夜市",d:"東區",a:"東區林森路一段276號",lat:22.9826132,lng:120.2193412,pid:"ChIJPUnSeZt2bjQRbdloDIos_Po",r:4.3,rc:31908,tel:"06-335-5301",
+ h:["6:00 PM – 1:00 AM","6:00 PM – 1:00 AM","Closed","Closed","6:00 PM – 1:00 AM","Closed","Closed"]},
+
+/* --- 神農街酒吧 --- */
+{n:"不苦。Bar Bittersweet",c:"酒吧",d:"中西區",a:"中西區神農街105號",lat:22.9977516,lng:120.1959537,pid:"ChIJ3_8JLAB3bjQRBmA2mltks1s",r:5.0,rc:131,p:2,
+ h:["7:00 PM – 2:00 AM","Closed","7:00 PM – 2:00 AM","7:00 PM – 2:00 AM","7:00 PM – 2:00 AM","7:00 PM – 2:00 AM","7:00 PM – 2:00 AM"]},
+{n:"We Drink Beer Company",c:"酒吧",d:"中西區",a:"中西區神農街108號",lat:22.9978599,lng:120.19603,pid:"ChIJTWnqxG93bjQR24YEMvMwu84",r:4.8,rc:684,p:2,tel:"06-358-3994",
+ h:["4:00 PM – 12:00 AM","4:00 PM – 12:00 AM","4:00 PM – 12:00 AM","4:00 PM – 12:00 AM","4:00 PM – 1:00 AM","4:00 PM – 1:00 AM","4:00 PM – 12:00 AM"]},
+{n:"龍九坊",c:"酒吧",d:"中西區",a:"中西區神農街72號",lat:22.9975037,lng:120.1967621,pid:"ChIJ4X0-fQB3bjQR7GBfLLlkb9Y",r:4.6,rc:186,
+ h:["7:00 PM – 1:30 AM","7:00 PM – 1:30 AM","7:00 PM – 12:00 AM","7:00 PM – 1:30 AM","7:00 PM – 1:30 AM","7:00 PM – 1:30 AM","7:00 PM – 1:30 AM"]}
+];
+
+/* =======================================================================
+   以下為程式邏輯，通常不需要修改
+   ======================================================================= */
+const DAY_NAMES = ["週一","週二","週三","週四","週五","週六","週日"];
+// 行程快速鍵：[月, 日]，會自動換算成星期；不需要就把陣列清空
+const TRIP_DATES = [[8,26],[8,27],[8,28],[8,29]];
+
+/* --- 營業時間解析：把 Google 的英文時間字串轉成分鐘區間 --- */
+function normalize(s){ return String(s).replace(/[\u2009\u202f\u00a0]/g," ").replace(/\s+/g," ").trim(); }
+
+function parseClock(t, inherit){
+  const m = normalize(t).match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if(!m) return null;
+  let h = +m[1], mi = +m[2];
+  const mer = m[3] ? m[3].toUpperCase() : (inherit || null);
+  if(mer === "AM" && h === 12) h = 0;
+  if(mer === "PM" && h !== 12) h += 12;
+  return { min: h*60 + mi, mer };
+}
+
+function parseDay(str){
+  const s = normalize(str || "");
+  if(!s) return { kind:"unknown", segs:[] };
+  if(/^closed$/i.test(s)) return { kind:"closed", segs:[] };
+  if(/open 24 hours/i.test(s)) return { kind:"open24", segs:[[0,1440]] };
+  const segs = [];
+  for(const part of s.split(",")){
+    const bits = part.split(/[–—−-]/).map(x => x.trim()).filter(Boolean);
+    if(bits.length !== 2) continue;
+    const end = parseClock(bits[1]);
+    if(!end) continue;
+    const start = parseClock(bits[0], end.mer);
+    if(!start) continue;
+    segs.push([start.min, end.min]);
+  }
+  return segs.length ? { kind:"open", segs } : { kind:"unknown", segs:[] };
+}
+
+// 把可能跨夜的區間拆成當日可畫的矩形
+function rects(segs){
+  const out = [];
+  for(const [s,e] of segs){
+    if(e > s) out.push([s,e]);
+    else { out.push([s,1440]); if(e > 0) out.push([0,e]); }
+  }
+  return out;
+}
+
+function isOpenAt(place, dayIdx, minutes){
+  const today = parseDay((place.h||[])[dayIdx]);
+  if(today.kind === "open24") return true;
+  for(const [s,e] of today.segs){
+    if(e > s){ if(minutes >= s && minutes < e) return true; }
+    else if(minutes >= s) return true;              // 跨夜區段的前半
+  }
+  const prev = parseDay((place.h||[])[(dayIdx+6)%7]);
+  if(prev.kind === "open24") return true;
+  for(const [s,e] of prev.segs){                    // 昨天跨過午夜的尾巴
+    if(e <= s && minutes < e) return true;
+  }
+  return false;
+}
+
+function hourLabel(str){
+  const d = parseDay(str);
+  if(d.kind === "closed") return { text:"公休", closed:true };
+  if(d.kind === "open24") return { text:"24 小時營業", closed:false };
+  if(d.kind === "unknown") return { text:"時間未提供", closed:true };
+  return { text: normalize(str), closed:false };
+}
+
+/* --- 導航連結 --- */
+function navUrl(p){
+  const dest = encodeURIComponent(p.lat + "," + p.lng);
+  return "https://www.google.com/maps/dir/?api=1&destination=" + dest +
+         (p.pid ? "&destination_place_id=" + encodeURIComponent(p.pid) : "");
+}
+function placeUrl(p){
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.lat + "," + p.lng) +
+         (p.pid ? "&query_place_id=" + encodeURIComponent(p.pid) : "");
+}
+
+/* --- 狀態 --- */
+const now = new Date();
+const todayIdx = (now.getDay() + 6) % 7;            // 0 = 週一
+const state = { day: todayIdx, cat: "全部", q: "", openOnly: false, sort: "rating" };
+
+/* --- 篩選列 --- */
+function buildDayChips(){
+  const box = document.getElementById("dayChips");
+  const items = [];
+  items.push({ label:"今天 " + DAY_NAMES[todayIdx], val:todayIdx });
+  for(const [m,d] of TRIP_DATES){
+    const dt = new Date(now.getFullYear(), m-1, d);
+    const idx = (dt.getDay() + 6) % 7;
+    if(idx === todayIdx) continue;
+    items.push({ label: m + "/" + d + " " + DAY_NAMES[idx], val: idx });
+  }
+  items.push({ label:"不看星期", val:-1 });
+  box.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "chip day"; b.textContent = it.label;
+    b.setAttribute("aria-pressed", String(state.day === it.val));
+    b.onclick = () => { state.day = it.val; if(it.val === -1) state.openOnly = false; render(); };
+    box.appendChild(b);
+  });
+  const live = document.createElement("button");
+  live.className = "chip live"; live.textContent = "現在營業中";
+  live.setAttribute("aria-pressed", String(state.openOnly));
+  live.onclick = () => { state.openOnly = !state.openOnly; if(state.openOnly) state.day = todayIdx; render(); };
+  box.appendChild(live);
+}
+
+function buildCatChips(){
+  const box = document.getElementById("catChips");
+  const counts = {};
+  PLACES.forEach(p => { counts[p.c || "其他"] = (counts[p.c || "其他"] || 0) + 1; });
+  const cats = ["全部"].concat(Object.keys(counts).sort((a,b) => counts[b] - counts[a]));
+  box.innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.innerHTML = c + '<span class="k">' + (c === "全部" ? PLACES.length : counts[c]) + '</span>';
+    b.setAttribute("aria-pressed", String(state.cat === c));
+    b.onclick = () => { state.cat = c; render(); };
+    box.appendChild(b);
+  });
+}
+
+/* --- 卡片 --- */
+function card(p){
+  const dayIdx = state.day === -1 ? todayIdx : state.day;
+  const raw = (p.h || [])[dayIdx];
+  const info = hourLabel(raw);
+  const parsed = parseDay(raw);
+  const openNow = state.day === -1 ? true : isOpenAt(p, dayIdx, now.getHours()*60 + now.getMinutes());
+  const showNeedle = dayIdx === todayIdx;
+
+  const el = document.createElement("article");
+  el.className = "card" + (info.closed ? " shut" : "");
+
+  const segsHtml = rects(parsed.segs).map(([s,e]) => {
+    const left = (s/1440*100).toFixed(2), w = ((e-s)/1440*100).toFixed(2);
+    const live = showNeedle && openNow && !info.closed;
+    return '<div class="seg' + (live ? " open" : "") + '" style="left:' + left + '%;width:' + w + '%"></div>';
+  }).join("");
+  const ticks = [6,12,18].map(h => '<div class="tick" style="left:' + (h/24*100) + '%"></div>').join("");
+  const needle = showNeedle
+    ? '<div class="needle" style="left:' + ((now.getHours()*60 + now.getMinutes())/1440*100).toFixed(2) + '%"></div>'
+    : "";
+
+  const facts = [];
+  if(p.r) facts.push("<b>★ " + p.r.toFixed(1) + "</b> " + (p.rc ? p.rc.toLocaleString() + " 則" : ""));
+  if(p.p) facts.push("$".repeat(p.p));
+  if(p.d) facts.push(p.d);
+  if(showNeedle && !info.closed) facts.push(openNow
+    ? '<span class="badge now">現在營業中</span>'
+    : '<span class="badge far">尚未開始</span>');
+
+  el.innerHTML =
+    '<div class="eyebrow2">' + (p.c || "其他") + '</div>' +
+    '<h3 class="name">' + p.n + '</h3>' +
+    '<div class="facts">' + facts.map(f => "<span>" + f + "</span>").join("") + '</div>' +
+    '<div class="clock">' +
+      '<div class="bar">' + segsHtml + ticks + needle + '</div>' +
+      '<div class="scale"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>' +
+      '<div class="hourtext' + (info.closed ? " closed" : "") + '">' + DAY_NAMES[dayIdx] + "　" + info.text + '</div>' +
+    '</div>' +
+    (p.a ? '<p class="addr">' + p.a + '</p>' : "") +
+    '<div class="acts">' +
+      '<a class="btn go" href="' + navUrl(p) + '" target="_blank" rel="noopener">導航</a>' +
+      '<a class="btn" href="' + placeUrl(p) + '" target="_blank" rel="noopener">地圖</a>' +
+      (p.tel ? '<a class="btn tel" href="tel:' + p.tel.replace(/-/g,"") + '">電話</a>'
+             : '<span class="btn tel" style="opacity:.35">—</span>') +
+    '</div>';
+  return el;
+}
+
+/* --- 繪製 --- */
+function render(){
+  buildDayChips(); buildCatChips();
+  const list = document.getElementById("list");
+  const kw = state.q.trim().toLowerCase();
+  const dayIdx = state.day === -1 ? todayIdx : state.day;
+  const mins = now.getHours()*60 + now.getMinutes();
+
+  let rows = PLACES.filter(p => {
+    if(state.cat !== "全部" && (p.c || "其他") !== state.cat) return false;
+    if(kw){
+      const hay = [p.n, p.c, p.d, p.a].join(" ").toLowerCase();
+      if(!hay.includes(kw)) return false;
+    }
+    if(state.openOnly && !isOpenAt(p, todayIdx, mins)) return false;
+    if(state.day !== -1 && !state.openOnly){
+      const k = parseDay((p.h || [])[dayIdx]).kind;
+      if(k === "closed") return false;
+    }
+    return true;
+  });
+
+  rows.sort((a,b) => state.sort === "rating"
+    ? (b.r || 0) - (a.r || 0) || (b.rc || 0) - (a.rc || 0)
+    : (b.rc || 0) - (a.rc || 0));
+
+  document.getElementById("count").textContent =
+    "顯示 " + rows.length + " / " + PLACES.length + " 家" +
+    (state.day === -1 ? "" : "・" + DAY_NAMES[dayIdx] + "有開");
+  document.getElementById("sortBtn").textContent =
+    state.sort === "rating" ? "排序：評分高→低" : "排序：評論多→少";
+
+  list.innerHTML = "";
+  if(!rows.length){
+    list.innerHTML = '<div class="empty"><b>這個條件下沒有店家</b>換一個星期或分類，或把「現在營業中」關掉。</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  rows.forEach(p => frag.appendChild(card(p)));
+  list.appendChild(frag);
+}
+
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("sortBtn").addEventListener("click", () => {
+  state.sort = state.sort === "rating" ? "count" : "rating"; render();
+});
+render();
+</script>
+</body>
+</html>
