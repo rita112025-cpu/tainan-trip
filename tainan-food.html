@@ -69,6 +69,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 .badge{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid currentColor;vertical-align:2px}
 .badge.now{color:var(--jade)}
 .badge.far{color:var(--amber)}
+.badge.trip{color:var(--red)}
 
 /* 24 小時刻度條 */
 .clock{margin:2px 0 9px}
@@ -127,6 +128,7 @@ footer pre{font-family:var(--mono);font-size:11px;background:var(--ink);color:#e
   <h2>資料來源與使用方式</h2>
   <p>店名、地址、座標、評分、營業時間取自 <b>Google Places</b>，查詢日期 <b>2026-08-23</b>。營業時間與公休日經常變動，出發前請再確認一次；地址由 Google 提供的英文格式轉寫為中文。</p>
   <p>「導航」會開啟 Google 地圖路線規劃；「地圖」開啟店家頁面（可看照片、評論、最新營業時間）。</p>
+  <p>本頁會讀取同資料夾的 <code>data.js</code>：日期快速鍵由 <code>startDate</code> 與天數自動產生，「距飯店」以 <code>stays[0]</code> 的座標直線計算，「行程已排」表示該店已出現在每日行程中。<b>注意：</b><code>data.js</code> 註明住宿座標為依地址推估、尚未以 Google Places 核實，所以距離只能當概略參考。</p>
   <details>
     <summary>要新增店家的話（可延續版說明）</summary>
     <p>打開這個 HTML 檔，找到 <code>const PLACES = [</code>，照下面格式加一筆就好。只有 <code>n / lat / lng</code> 是必填，其他都可以省略。</p>
@@ -147,6 +149,9 @@ footer pre{font-family:var(--mono);font-size:11px;background:var(--ink);color:#e
     <p><code>h</code> 陣列可以直接把 Google 地圖上的營業時間原文貼進來，程式會自己換算成上面的時間刻度條。沒有資料就填 <code>"Closed"</code> 或整個 <code>h</code> 不寫。</p>
   </details>
 </footer>
+
+<!-- 行程資料。載不到時美食頁仍可獨立運作 -->
+<script src="./data.js"></script>
 
 <script>
 /* =======================================================================
@@ -290,8 +295,37 @@ const PLACES = [
    以下為程式邏輯，通常不需要修改
    ======================================================================= */
 const DAY_NAMES = ["週一","週二","週三","週四","週五","週六","週日"];
-// 行程快速鍵：[月, 日]，會自動換算成星期；不需要就把陣列清空
-const TRIP_DATES = [[8,26],[8,27],[8,28],[8,29]];
+
+/* --- 與同資料夾的 data.js 連動 ---
+   有讀到 TRIP 就自動取用：出發日與天數（產生日期快速鍵）、住宿座標（算距離）、
+   已排進行程的地點（標「行程已排」）。單獨開啟這個檔案時三者皆為空，頁面照常運作。 */
+const TRIP_OK   = (typeof TRIP !== "undefined" && TRIP && Array.isArray(TRIP.days) && TRIP.startDate);
+const TRIP_DAYS = TRIP_OK ? TRIP.days.map((_, i) => {
+  const d = new Date(TRIP.startDate + "T00:00:00");
+  d.setDate(d.getDate() + i);
+  return d;
+}) : [];
+const HOTEL = (TRIP_OK && TRIP.stays && TRIP.stays[0] && typeof TRIP.stays[0].lat === "number")
+  ? { lat: TRIP.stays[0].lat, lng: TRIP.stays[0].lng } : null;
+const SCHEDULED_IDS   = new Set();
+const SCHEDULED_NAMES = [];
+if(TRIP_OK) TRIP.days.forEach(d => (d.stops || []).forEach(st => {
+  if(st.placeId) SCHEDULED_IDS.add(st.placeId);
+  if(st.name)    SCHEDULED_NAMES.push(st.name);
+}));
+
+function distanceKm(aLat, aLng, bLat, bLng){
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(bLat - aLat), dLng = rad(bLng - aLng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function isScheduled(p){
+  if(p.pid && SCHEDULED_IDS.has(p.pid)) return true;
+  const base = p.n.split("（")[0].trim();
+  if(base.length < 3) return false;
+  return SCHEDULED_NAMES.some(n => n.includes(base));
+}
 
 /* --- 營業時間解析：把 Google 的英文時間字串轉成分鐘區間 --- */
 function normalize(s){ return String(s).replace(/[\u2009\u202f\u00a0]/g," ").replace(/\s+/g," ").trim(); }
@@ -378,12 +412,11 @@ function buildDayChips(){
   const box = document.getElementById("dayChips");
   const items = [];
   items.push({ label:"今天 " + DAY_NAMES[todayIdx], val:todayIdx });
-  for(const [m,d] of TRIP_DATES){
-    const dt = new Date(now.getFullYear(), m-1, d);
+  TRIP_DAYS.forEach(dt => {
     const idx = (dt.getDay() + 6) % 7;
-    if(idx === todayIdx) continue;
-    items.push({ label: m + "/" + d + " " + DAY_NAMES[idx], val: idx });
-  }
+    if(items.some(it => it.val === idx)) return;
+    items.push({ label:(dt.getMonth()+1) + "/" + dt.getDate() + " " + DAY_NAMES[idx], val: idx });
+  });
   items.push({ label:"不看星期", val:-1 });
   box.innerHTML = "";
   items.forEach(it => {
@@ -442,9 +475,11 @@ function card(p){
   if(p.r) facts.push("<b>★ " + p.r.toFixed(1) + "</b> " + (p.rc ? p.rc.toLocaleString() + " 則" : ""));
   if(p.p) facts.push("$".repeat(p.p));
   if(p.d) facts.push(p.d);
+  if(HOTEL) facts.push("距飯店 " + distanceKm(HOTEL.lat, HOTEL.lng, p.lat, p.lng).toFixed(1) + " km");
   if(showNeedle && !info.closed) facts.push(openNow
     ? '<span class="badge now">現在營業中</span>'
     : '<span class="badge far">尚未開始</span>');
+  if(isScheduled(p)) facts.push('<span class="badge trip">行程已排</span>');
 
   el.innerHTML =
     '<div class="eyebrow2">' + (p.c || "其他") + '</div>' +
@@ -487,15 +522,19 @@ function render(){
     return true;
   });
 
-  rows.sort((a,b) => state.sort === "rating"
-    ? (b.r || 0) - (a.r || 0) || (b.rc || 0) - (a.rc || 0)
-    : (b.rc || 0) - (a.rc || 0));
+  if(state.sort === "dist" && HOTEL){
+    rows.sort((a,b) => distanceKm(HOTEL.lat,HOTEL.lng,a.lat,a.lng) - distanceKm(HOTEL.lat,HOTEL.lng,b.lat,b.lng));
+  }else if(state.sort === "count"){
+    rows.sort((a,b) => (b.rc || 0) - (a.rc || 0));
+  }else{
+    rows.sort((a,b) => (b.r || 0) - (a.r || 0) || (b.rc || 0) - (a.rc || 0));
+  }
 
   document.getElementById("count").textContent =
     "顯示 " + rows.length + " / " + PLACES.length + " 家" +
     (state.day === -1 ? "" : "・" + DAY_NAMES[dayIdx] + "有開");
   document.getElementById("sortBtn").textContent =
-    state.sort === "rating" ? "排序：評分高→低" : "排序：評論多→少";
+    { rating:"排序：評分高→低", count:"排序：評論多→少", dist:"排序：離飯店近→遠" }[state.sort];
 
   list.innerHTML = "";
   if(!rows.length){
@@ -509,7 +548,8 @@ function render(){
 
 document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
 document.getElementById("sortBtn").addEventListener("click", () => {
-  state.sort = state.sort === "rating" ? "count" : "rating"; render();
+  const cycle = HOTEL ? ["rating","count","dist"] : ["rating","count"];
+  state.sort = cycle[(cycle.indexOf(state.sort) + 1) % cycle.length]; render();
 });
 render();
 </script>
