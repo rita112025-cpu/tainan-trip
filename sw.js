@@ -1,5 +1,5 @@
 /* sw.js — 離線快取。改了任何檔案，記得把 CACHE 版本號 +1，否則使用者會拿到舊版 */
-const CACHE = 'tainan-v4';
+const CACHE = 'tainan-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const ASSETS = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './maskable-512.png'
+  './maskable-512.png',
+  './tainan-food.html'
 ];
 
 self.addEventListener('install', (e) => {
