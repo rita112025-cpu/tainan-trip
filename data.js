@@ -94,9 +94,9 @@ const TRIP = {
           placeId: 'ChIJZ-TjeHN2bjQR8a3Jat0VHps',
           addr: '台南市安平區國勝路82號',
           note: '營業 08:30–17:10（Google 資料）', tag: '景點' },
-        { time: '14:30', name: '八筒甜室', en: '8ottle8ottle Cakelab', lat: 22.99709, lng: 120.20297,
+        { time: '14:30', name: '八筒甜室', en: '8ottle8ottle Cakelab', lat: 22.9968654, lng: 120.2044469, placeId: 'ChIJjWokllB3bjQRdv2SXq65mMo',
           addr: '台南市中西區忠義路二段192號',
-          note: '⚠️ 已購 Klook 兌換券 ×2（生乳酪罐罐蛋糕+精選茗茶），兌換日期 2026/8/27（週四），憑證 QR code 請查 Klook App；營業 11:00–18:00（週四），最後點餐打烊前1小時即17:00；週二三公休，出發前建議查 IG @8ottle_sweets_ 確認無臨時公休', tag: '吃' },
+          note: '⚠️ 已購 Klook 兌換券 ×2（生乳酪罐罐蛋糕+精選茗茶），兌換日期 2026/8/27（週四），憑證 QR code 請查 Klook App；營業 13:00–18:00（Google Places 2026-08-23 查詢），最後點餐時間未經證實；週二三公休，出發前建議查 IG @8ottle_sweets_ 確認無臨時公休', tag: '吃' },
         { time: '18:00', name: '花園夜市', en: 'Garden Night Market', lat: 23.0112387, lng: 120.2002271,
           placeId: 'ChIJx7B27Vl2bjQRXNQQFasKOKI',
           addr: '台南市北區海安路三段533號',
@@ -116,7 +116,7 @@ const TRIP = {
           note: '⚠️ 已購 Klook 兌換券 ×2（炸蝦捲+魚鬆肉燥飯+綜合湯+杏仁豆腐），兌換日期 2026/8/28（週五），憑證 QR code 請查 Klook App；電話 06-2801304；營業 10:00–21:00，全年無休；注意勿跑到安平路125號「老店」（另一家分店，時間不同）；週五晚間人潮多，11:30 用餐算離峰時段', tag: '吃' },
         { time: '13:30', name: '安平老街散步', en: 'Anping Old Street', lat: 23.0015093, lng: 120.1606244,
           note: '⚠️ 定位點沿用安平古堡座標，老街範圍請現場步行探索；可順遊安平樹屋、夕遊出張所', tag: '散步' },
-        { time: '17:30', name: '藍晒圖文創園區', en: 'Blueprint Cultural Park', lat: 22.98710, lng: 120.19734,
+        { time: '17:30', name: '藍晒圖文創園區', en: 'Blueprint Cultural Park', lat: 22.98710, lng: 120.19734, placeId: 'ChIJtbdB0Xt2bjQR1IE4qcWD-lg',
           addr: '台南市南區西門路一段689巷12號',
           note: '營業 10:00–21:00，傍晚燈光效果佳', tag: '景點' }
       ]
